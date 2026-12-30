@@ -1,26 +1,16 @@
 import numpy as np
 
 def apply_homogeneous_transform(T: list, points: list) -> np.ndarray:
-    """
-    Returns transformed points with shape (3,) or (N, 3).
-    """
+    T = np.asarray(T, dtype=float)
+    points = np.asarray(points, dtype=float)
 
-    T = np.array(T)
+    single = points.ndim == 1
+    points = np.atleast_2d(points)
 
-    pts = np.array(points)
+    points_h = np.hstack((points, np.ones((points.shape[0], 1))))
 
-    single_point = pts.ndim == 1
-    if single_point:
-        pts = pts.reshape(1, 3)
+    result = (T @ points_h.T).T
 
-    # Convert to homogeneous coordinates
-    ones = np.ones((pts.shape[0], 1))
-    pts_h = np.hstack((pts, ones))
+    result = result[:, :3]
 
-    # Apply transform
-    transformed_h = (T @ pts_h.T).T
-
-    # Convert back to Cartesian coordinates
-    transformed = transformed_h[:, :3] / transformed_h[:, 3:4]
-
-    return transformed[0] if single_point else transformed
+    return result[0] if single else result
